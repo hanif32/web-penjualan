@@ -1,0 +1,88 @@
+// Updated Prisma Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  MANAGER
+  CASHIER
+}
+
+enum Category {
+  TABLET
+  LAPTOP
+  HP
+  ACCESSORIES
+}
+
+enum Payment {
+  CASH
+  QRIS
+}
+
+enum Status {
+  NEW
+  PAID
+  DONE
+  CANCELLED 
+}
+
+model User {
+  id              Int      @id @default(autoincrement())
+  uuid            String   @unique @default("")
+  name            String   @default("")
+  email           String   @unique @default("")
+  password        String   @default("")
+  profile_picture String   @default("")
+  role            Role     @default(CASHIER)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  orders          Order[]  
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  uuid        String      @unique @default(uuid())
+  name        String      @default("")
+  price       Int         @default(0)
+  stock       Int         @default(0) 
+  category    Category    @default(HP)
+  picture     String      @default("")
+  description String      @default("") @db.Text
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[] 
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  uuid            String      @unique @default("")
+  customer        String      @default("") 
+  total_price     Int         @default(0)
+  payment_method  Payment     @default(CASH)
+  status          Status      @default(NEW)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  orderItems      OrderItem[]
+  cashier         User?       @relation(fields: [cashierId], references: [id])
+  cashierId       Int?        
+}
+
+model OrderItem {
+  id         Int      @id @default(autoincrement())
+  uuid       String   @unique @default("")
+  quantity   Int      @default(1)
+  note       String   @default("") @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  product    Product? @relation(fields: [productId], references: [id])
+  productId  Int?
+  order      Order?   @relation(fields: [orderId], references: [id])
+  orderId    Int?
+}
